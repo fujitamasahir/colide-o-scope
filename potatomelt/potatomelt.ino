@@ -29,6 +29,18 @@ PID throttle_pid(&pid_current_rpm, &pid_throttle_output, &pid_target_rpm, PID_KP
 
 // todo - translation trim
 
+//Debug telemetry
+HardwareSerial telemetry(1);
+struct Telemetry {
+    float accel;
+    float rpm;
+    float rpm_adjustment_factor;
+    float rotation_us;
+    float target_rpm;
+};
+Telemetry t;
+
+
 // Arduino setup function. Runs in CPU 1
 void setup() {
     Serial.begin(115200);
@@ -53,6 +65,14 @@ void setup() {
     BP32.setup(&on_connected_controller, &on_disconnected_controller);
     //BP32.enableBLEService();
 
+    // start the debug telemetry
+    telemetry.begin(
+        115200,
+        SERIAL_8N1,
+        -1, // RX not used
+        1  // TX pin
+    );
+
     // and start the hot loop - it'll be managing LEDs and motors
     xTaskCreatePinnedToCore(
         hotloopFN, // the function
@@ -72,6 +92,7 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
 
     // don't lie to the PID
     pid_current_rpm = rpm;
+    t.rpm = rpm;
 
     // but for the rest of the math, we're going to insist that we're spinning at least so fast
     // this puts a limit on the amount of time we'll spend in a single rotation
@@ -81,11 +102,12 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
     float rpm_adjustment_factor = c->turn_lr / 1024.0 / LEFT_RIGHT_HEADING_CONTROL_DIVISOR;
 
     rpm -= rpm*rpm_adjustment_factor;
+    t.rpm_adjustment_factor = rpm_adjustment_factor
 
     long rotation_us = (1.0f/rpm) * 60 * 1000 * 1000;
 
     params->rotation_interval_us = rotation_us;
-
+    t.rotation_us = rotation_us;
     // and the LED settings
     float led_on_portion = rpm / MAX_TRACKING_RPM;
     if (led_on_portion < 0.10f) led_on_portion = 0.10f;
@@ -114,12 +136,15 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
 
     // The throttle PID control
     pid_target_rpm = c->target_rpm;
+    t.target_rpm = target_rpm;
     throttle_pid.Compute();
     params->throttle_perk = (int) pid_throttle_output;
 
     params->max_throttle_offset = (int) c->translate_forback * params->throttle_perk * c->translate_trim / 1024;
 
     params->battery_percent = robot.get_battery();
+
+
 }
 
 // Arduino loop function. Runs in CPU 1.
@@ -162,6 +187,10 @@ void loop() {
     if (millis() - last_logged_at > 500) {
         Serial.printf("Controller: connected: %d alive: %d spin: %d vThrottle: %d | battery: %d | IMU correction %f \n", c->connected, c->alive, c->spin_requested, c->target_rpm, robot.get_battery(), robot.get_accel_trim(c->target_rpm));
         last_logged_at = millis();
+        telemetry.write(
+            (uint8_t*)&t,
+            sizeof(t)
+        );
     }
 
     // The main loop must have some kind of "yield to lower priority task" event.
