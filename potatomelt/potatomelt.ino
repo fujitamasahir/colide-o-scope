@@ -32,7 +32,9 @@ PID throttle_pid(&pid_current_rpm, &pid_throttle_output, &pid_target_rpm, PID_KP
 //Debug telemetry
 HardwareSerial telemetry(1);
 struct Telemetry {
-    float accel;
+    float accel_x;
+    float accel_y;
+    float accel_z;
     float rpm;
     float rpm_adjustment_factor;
     float rotation_us;
@@ -93,6 +95,10 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
     // don't lie to the PID
     pid_current_rpm = rpm;
     t.rpm = rpm;
+    std:array<float, 3> acc = robot.get_xyz_accels();
+    t.accel_x = acc[0];
+    t.accel_y = acc[1];
+    t.accel_z = acc[2];
 
     // but for the rest of the math, we're going to insist that we're spinning at least so fast
     // this puts a limit on the amount of time we'll spend in a single rotation

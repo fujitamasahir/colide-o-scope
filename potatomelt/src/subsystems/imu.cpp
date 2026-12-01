@@ -94,3 +94,7 @@ float IMU::get_accel_2_g() {
 float IMU::get_trim(int target_rpm) {
     return accel_correction_factor;
 }
+
+std::array<float, 3> IMU::get_xyz_accel(){
+    return lis1.get_accels();
+}

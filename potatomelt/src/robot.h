@@ -4,6 +4,7 @@
 #include "subsystems/led.h"
 #include "lib/DShotRMT.h"
 #include "melty_config.h"
+#include <array>
 
 // The main struct shared by the robot side and the control side threads - contains the state of what we want the robot to do
 typedef struct spin_control_parameters_t {
@@ -41,6 +42,7 @@ class Robot {
         int get_battery();
         void trim_accel(bool increase, int target_rpm);
         float get_accel_trim(int target_rpm);
+        std::array<float, 3> Robot::get_xyz_accels();
     private:
         void motors_stop();
         void drive_tank(tank_control_parameters_t* params);

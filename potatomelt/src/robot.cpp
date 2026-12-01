@@ -121,6 +121,10 @@ float Robot::get_accel_trim(int target_rpm) {
   return imu.get_trim(target_rpm);
 }
 
+std::array<float, 3> Robot::get_xyz_accels(){
+    return imu.get_xyz_accels();
+}
+
 void Robot::init() {
     imu.init();
     leds.init();

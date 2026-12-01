@@ -44,3 +44,13 @@ float Accelerometer::get_xy_accel() {
 
     return sqrt(xg*xg + yg*yg);
 }
+
+std::array<float, 3> Accelerometer::get_accels(){
+    int16_t x, y, z;
+    lis.readAxes(x, y, z);
+    float xg = lis.convertToG(400, x) - x_offset;
+    float yg = lis.convertToG(400, y) - y_offset;
+    float zg = lis.convertToG(400, z) - z_offset;
+    return {xg, yg, zg};
+}
+

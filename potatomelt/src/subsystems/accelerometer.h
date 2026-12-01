@@ -1,4 +1,5 @@
-#include "../lib/SparkFun_LIS331_ESP32.h"
+#include <array>
+#include "../lib/SparkFun_LIS331_ESP32.h"\
 
 class Accelerometer {
     public:
@@ -7,6 +8,7 @@ class Accelerometer {
         void sample_offset();
         float get_z_accel();
         float get_xy_accel();
+        std::array<float, 3> get_accels();
     private:
         LIS331ESP lis;
         int sample_count;
