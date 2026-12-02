@@ -29,9 +29,14 @@ PID throttle_pid(&pid_current_rpm, &pid_throttle_output, &pid_target_rpm, PID_KP
 
 // todo - translation trim
 
+
 //Debug telemetry
+const uint32_t TELEMETRY_MAGIC = 0xDEADBEEF;
+
 HardwareSerial telemetry(1);
 struct Telemetry {
+    uint32_t magic;
+
     float accel_x;
     float accel_y;
     float accel_z;
@@ -39,6 +44,8 @@ struct Telemetry {
     float rpm_adjustment_factor;
     float rotation_us;
     float target_rpm;
+
+    long milli;
 };
 Telemetry t;
 
@@ -142,7 +149,7 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
 
     // The throttle PID control
     pid_target_rpm = c->target_rpm;
-    t.target_rpm = target_rpm;
+    t.target_rpm = c->target_rpm;
     throttle_pid.Compute();
     params->throttle_perk = (int) pid_throttle_output;
 
@@ -193,6 +200,8 @@ void loop() {
     if (millis() - last_logged_at > 500) {
         Serial.printf("Controller: connected: %d alive: %d spin: %d vThrottle: %d | battery: %d | IMU correction %f \n", c->connected, c->alive, c->spin_requested, c->target_rpm, robot.get_battery(), robot.get_accel_trim(c->target_rpm));
         last_logged_at = millis();
+        t.magic = TELEMETRY_MAGIC;
+        t.milli = millis();
         telemetry.write(
             (uint8_t*)&t,
             sizeof(t)
