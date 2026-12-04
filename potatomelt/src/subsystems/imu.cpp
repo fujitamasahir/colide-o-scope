@@ -36,9 +36,9 @@ void IMU::set_z_offset() {
 // todo - rethink this
 void IMU::poll() {
     //float avg_z_g = (lis1.get_z_accel() + lis2.get_z_accel()) / 2;
-    float avg_z_g = (lis1.get_z_accel() )
+    float avg_z_g = (lis1.get_z_accel() );
 
-    // ALPHA FILTER.
+    // ALPHA FILTER.    
     z_accel_buffer *= 0.5;
     z_accel_buffer += (0.5 * avg_z_g);
 }
@@ -95,6 +95,6 @@ float IMU::get_trim(int target_rpm) {
     return accel_correction_factor;
 }
 
-std::array<float, 3> IMU::get_xyz_accel(){
+std::array<float, 3> IMU::get_xyz_accels(){
     return lis1.get_accels();
 }

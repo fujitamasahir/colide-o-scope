@@ -42,7 +42,7 @@ class Robot {
         int get_battery();
         void trim_accel(bool increase, int target_rpm);
         float get_accel_trim(int target_rpm);
-        std::array<float, 3> Robot::get_xyz_accels();
+        std::array<float, 3> get_xyz_accels();
     private:
         void motors_stop();
         void drive_tank(tank_control_parameters_t* params);

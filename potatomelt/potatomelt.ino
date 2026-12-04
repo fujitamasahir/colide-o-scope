@@ -102,7 +102,7 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
     // don't lie to the PID
     pid_current_rpm = rpm;
     t.rpm = rpm;
-    std:array<float, 3> acc = robot.get_xyz_accels();
+    std::array<float, 3> acc = robot.get_xyz_accels();
     t.accel_x = acc[0];
     t.accel_y = acc[1];
     t.accel_z = acc[2];
@@ -115,7 +115,7 @@ void calculate_melty_params(spin_control_parameters_t* params, ctrl_state* c) {
     float rpm_adjustment_factor = c->turn_lr / 1024.0 / LEFT_RIGHT_HEADING_CONTROL_DIVISOR;
 
     rpm -= rpm*rpm_adjustment_factor;
-    t.rpm_adjustment_factor = rpm_adjustment_factor
+    t.rpm_adjustment_factor = rpm_adjustment_factor;
 
     long rotation_us = (1.0f/rpm) * 60 * 1000 * 1000;
 

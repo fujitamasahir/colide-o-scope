@@ -11,7 +11,7 @@ class IMU {
         float get_accel_2_g();
         float z_accel_buffer = 0.0;
         float get_trim(int target_rpm);
-        std::array<float, 3> get_xyz_accel();
+        std::array<float, 3> get_xyz_accels();
     private:
         void set_z_offset();
         void get_accel_correction(int target_rpm);
