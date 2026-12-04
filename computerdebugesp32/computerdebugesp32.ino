@@ -37,6 +37,8 @@ unsigned long lastPacketTime = 0;
 void setup()
 {
     Serial.begin(115200);
+    delay(2000);
+    Serial.println("Begining");
 
     WiFi.mode(WIFI_AP);
 

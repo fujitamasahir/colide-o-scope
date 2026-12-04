@@ -9,7 +9,7 @@ IPAddress groundIP(192,168,4,1);
 const uint16_t PORT = 5005;
 const uint32_t MAGIC = 0xDEADBEEF;
 
-HardwareSerial telemetrySerial(2);
+HardwareSerial telemetrySerial(3);
 WiFiUDP udp;
 
 struct TelemetryPacket {
@@ -56,18 +56,37 @@ bool findPacketStart()
 
 void connectWifi()
 {
+    Serial.println("Connecting...");
+
     WiFi.begin(SSID, PASSWORD);
 
     unsigned long start = millis();
 
-    while(
+    while (
         WiFi.status() != WL_CONNECTED &&
         millis() - start < 5000
     )
     {
-        delay(100);
+        Serial.printf(
+            "Status = %d\n",
+            WiFi.status()
+        );
+
+        delay(500);
+    }
+
+    Serial.printf(
+        "Final status = %d\n",
+        WiFi.status()
+    );
+
+    if(WiFi.status() == WL_CONNECTED)
+    {
+        Serial.println("Connected!");
+        Serial.println(WiFi.localIP());
     }
 }
+
 
 void setup()
 {
