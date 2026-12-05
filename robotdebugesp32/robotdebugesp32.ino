@@ -7,9 +7,9 @@ const char* PASSWORD = "meltybrain";
 IPAddress groundIP(192,168,4,1);
 
 const uint16_t PORT = 5005;
-const uint32_t MAGIC = 0xDEADBEEF;
+const uint32_t MAGIC = 0xEFBEADDE;
 
-HardwareSerial telemetrySerial(3);
+HardwareSerial telemetrySerial(1);
 WiFiUDP udp;
 
 struct TelemetryPacket {
@@ -41,15 +41,30 @@ bool findPacketStart()
     static uint32_t shiftReg = 0;
 
     while(telemetrySerial.available())
-    {
+    {   
+        //DEBUG
+        /*Serial.println(telemetrySerial.available());
+
+        uint8_t b = telemetrySerial.read();
+        Serial.printf("%02X ", b);
+        Serial.print("\n");*/ 
+
         shiftReg <<= 8;
         shiftReg |= telemetrySerial.read();
 
+
         if(shiftReg == MAGIC)
         {
+            Serial.printf(
+                "Packet received at %lu\n",
+                millis()
+            );
             return true;
+
         }
     }
+
+    
 
     return false;
 }
@@ -58,13 +73,27 @@ void connectWifi()
 {
     Serial.println("Connecting...");
 
+    int n = WiFi.scanNetworks();
+
+    Serial.printf("%d networks found\n", n);
+
+    for(int i = 0; i < n; i++)
+    {
+        Serial.printf(
+            "%s  RSSI:%d  CH:%d\n",
+            WiFi.SSID(i).c_str(),
+            WiFi.RSSI(i),
+            WiFi.channel(i)
+        );
+    }
+
     WiFi.begin(SSID, PASSWORD);
 
     unsigned long start = millis();
 
     while (
         WiFi.status() != WL_CONNECTED &&
-        millis() - start < 5000
+        millis() - start < 10000
     )
     {
         Serial.printf(
@@ -95,8 +124,8 @@ void setup()
     telemetrySerial.begin(
         115200,
         SERIAL_8N1,
-        16,
-        -1
+        3, //RX
+        4 //tx
     );
 
     WiFi.mode(WIFI_STA);
@@ -108,14 +137,14 @@ void loop()
 {
     static unsigned long lastReconnect = 0;
 
-    if(
+    /*if(
         WiFi.status() != WL_CONNECTED &&
         millis() - lastReconnect > 1000
     )
     {
         lastReconnect = millis();
         connectWifi();
-    }
+    }*/
 
     if(findPacketStart())
     {

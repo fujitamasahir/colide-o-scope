@@ -78,7 +78,7 @@ void setup() {
     telemetry.begin(
         115200,
         SERIAL_8N1,
-        -1, // RX not used
+        2, // RX not used
         1  // TX pin
     );
 
@@ -201,7 +201,16 @@ void loop() {
         Serial.printf("Controller: connected: %d alive: %d spin: %d vThrottle: %d | battery: %d | IMU correction %f \n", c->connected, c->alive, c->spin_requested, c->target_rpm, robot.get_battery(), robot.get_accel_trim(c->target_rpm));
         last_logged_at = millis();
         t.magic = TELEMETRY_MAGIC;
+        Serial.printf(
+            "TX RPM %.1f TARGET %.1f AX %.2f AY %.2f AZ %.2f\n",
+            t.rpm,
+            t.target_rpm,
+            t.accel_x,
+            t.accel_y,
+            t.accel_z
+        );
         t.milli = millis();
+
         telemetry.write(
             (uint8_t*)&t,
             sizeof(t)
